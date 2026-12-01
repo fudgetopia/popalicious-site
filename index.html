@@ -16976,13 +16976,25 @@
         }
         function saveAbandonedCart(force) {
           var email = abandonedEmail();
-          if (!email || !totalCount()) return;
-          var payload = {
-            email: email,
-            session_id: analyticsSessionId(),
-            items: orderItems(),
-            subtotal_cents: cartSubtotalCents()
-          };
+          if (!email) return;
+          var payload;
+          if (!totalCount()) {
+            // The cart is empty: tell the backend to clear any pending
+            // snapshot for this email instead of leaving it to be reminded.
+            payload = {
+              email: email,
+              session_id: analyticsSessionId(),
+              items: [],
+              subtotal_cents: 0
+            };
+          } else {
+            payload = {
+              email: email,
+              session_id: analyticsSessionId(),
+              items: orderItems(),
+              subtotal_cents: cartSubtotalCents()
+            };
+          }
           var key = JSON.stringify(payload);
           var now = Date.now();
           if (!force && (key === lastAbandonedPayload || now - lastAbandonedAt < 20000)) return;
